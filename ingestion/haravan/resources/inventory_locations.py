@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import logging
 import time
 from time import monotonic
@@ -20,6 +20,11 @@ BACKOFF_BASE_SECONDS = 1.0
 BACKOFF_MAX_SECONDS = 30.0
 REQUEST_SPACING_SECONDS = 0.1
 MAX_ELAPSED_SECONDS = 180.0
+# Re-read products changed in the last 30 minutes on every run. A product whose change is
+# stamped before the cursor but saved after a run has read past it (e.g. an order
+# fulfilment) would otherwise never be fetched again. The merge on (loc_id, variant_id)
+# dedupes the re-read rows.
+CURSOR_OVERLAP = timedelta(minutes=30)
 
 logger = logging.getLogger(__name__)
 
@@ -290,6 +295,22 @@ def _apply_inventory_hints(resource: DltResource) -> DltResource:
     return resource
 
 
+def _with_overlap(updated_at_min: str) -> str:
+    parsed = _parse_haravan_datetime(updated_at_min)
+    if parsed is None:
+        return updated_at_min
+    return (parsed - CURSOR_OVERLAP).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
+
+
+def _later(current: str, candidate: str) -> str:
+    """Keep the cursor from moving back when the overlap window only holds older products."""
+    current_dt = _parse_haravan_datetime(current)
+    candidate_dt = _parse_haravan_datetime(candidate)
+    if current_dt is None or (candidate_dt is not None and candidate_dt > current_dt):
+        return candidate
+    return current
+
+
 def _parse_haravan_datetime(value: str) -> Optional[datetime]:
     try:
         return datetime.fromisoformat(value.replace("Z", "+00:00")).astimezone(timezone.utc)
@@ -332,7 +353,7 @@ def build_inventory_locations_resource(
         for variant_batch, max_seen_updated_at in _fetch_changed_variant_ids_generator(
             base_url=base_url,
             headers=headers,
-            updated_at_min=products_updated_at_min,
+            updated_at_min=_with_overlap(products_updated_at_min),
             end_date=end_date,
         ):
             for inventory_location in _iter_inventory_locations(
@@ -347,7 +368,7 @@ def build_inventory_locations_resource(
             # Save state after each batch instead of at the end of the function.
             # DLT will record this state along with the data pushed to the pipeline.
             if end_date is None:
-                state["products_updated_at_min"] = max_seen_updated_at
+                state["products_updated_at_min"] = _later(products_updated_at_min, max_seen_updated_at)
 
     return _apply_inventory_hints(inventory_locations)
 
