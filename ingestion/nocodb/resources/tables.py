@@ -161,8 +161,9 @@ TABLE_SPECS: tuple[TableSpec, ...] = (
         resource_name="diamonds_history_diamonds",
         table_id="myx0mek0hxj9iir",
         primary_key=["diamonds_id", "diamonds_history_id"],
-        incremental_field="database_updated_at",
-        fields="diamonds_id,diamonds_history_id,database_created_at,database_updated_at",
+        incremental_field=None,
+        write_disposition="replace",
+        fields="diamonds_id,diamonds_history_id",
     ),
     # === Marketing ===
     TableSpec(
