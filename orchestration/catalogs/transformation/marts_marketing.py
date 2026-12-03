@@ -19,6 +19,7 @@ MARKETING_MARTS_EXECUTION_UNITS = validate_execution_units(
             unit="marts",
             asset_paths=_asset_paths(
                 "fct_marketing_facebook_ads_daily",
+                "fct_marketing_facebook_ads_aggregation",
                 "fct_marketing_omnichannel_daily",
             ),
             description="Refresh selected marketing dbt marts",
