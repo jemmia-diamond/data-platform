@@ -38,6 +38,7 @@ SALES_MARTS_EXECUTION_UNITS = validate_execution_units(
                 "dim_sales_persons",
                 "dim_sales_lead_sources",
                 "dim_sales_dates",
+                "dim_sales_promotions",
                 "fct_sales_order_all_metrics"
             ),
             description="Refresh all sales marts",
