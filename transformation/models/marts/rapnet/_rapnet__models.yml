@@ -1,0 +1,89 @@
+version: 2
+
+models:
+  - name: dim_rapnet_diamonds
+    description: "Current RapNet stones (one row per diamond_id) for Metabase. Filter is_available for today's market."
+    columns:
+      - name: diamond_id
+        description: "RapNet diamond ID (primary key)."
+        data_tests:
+          - unique
+          - not_null
+      - name: gia_report_no
+        description: "GIA report number recorded by fn."
+      - name: gia_certificate_number
+        description: "giaCertificateNumber from RapNet."
+      - name: shape
+        description: "Shape."
+      - name: color
+        description: "Color grade."
+      - name: clarity
+        description: "Clarity grade."
+      - name: carat
+        description: "Carat weight."
+      - name: measurements
+        description: "Raw measurements text (mm)."
+      - name: mm
+        description: "Minimum diameter for rounds (first measurement). '4ly5' = 4.50–4.59."
+      - name: depth_percent
+        description: "Depth %."
+      - name: usd_price
+        description: "RapNet total price, USD."
+      - name: price_vnd
+        description: "fn's VND price = trunc(usd × rate × 1.16 / 0.9)."
+      - name: vnd_per_usd_rate
+        description: "Approximate USD→VND rate behind price_vnd."
+      - name: location_country
+        description: "Stone location (RapNet, English)."
+      - name: country
+        description: "Stone location (fn, Vietnamese)."
+      - name: is_available
+        description: "Still listed on RapNet as of the last crawl."
+        data_tests:
+          - not_null
+      - name: shade
+        description: "Shade."
+      - name: key_to_symbols
+        description: "GIA key to symbols."
+      - name: inclusions
+        description: "Inclusions."
+      - name: rapnet_date_updated
+        description: "RapNet displayDateUpdated (text)."
+      - name: created_at
+        description: "When fn first saw the stone."
+      - name: updated_at
+        description: "Last crawl that saw the stone (or sold-marking)."
+
+  - name: fct_rapnet_diamond_price_history
+    description: "RapNet price/availability history per stone (SCD2 periods from snap_rapnet__diamond_prices), with stone attributes for slicing."
+    columns:
+      - name: diamond_id
+        description: "RapNet diamond ID."
+        data_tests:
+          - not_null
+      - name: shape
+        description: "Shape (current)."
+      - name: color
+        description: "Color grade (current)."
+      - name: clarity
+        description: "Clarity grade (current)."
+      - name: carat
+        description: "Carat weight (current)."
+      - name: mm
+        description: "Minimum diameter for rounds (current)."
+      - name: usd_price
+        description: "USD price in this period."
+      - name: price_vnd
+        description: "fn's VND price at the start of this period."
+      - name: vnd_per_usd_rate
+        description: "Approximate rate behind price_vnd."
+      - name: is_available
+        description: "Availability in this period."
+      - name: valid_from
+        description: "Period start (snapshot run time)."
+        data_tests:
+          - not_null
+      - name: valid_to
+        description: "Period end; null = current."
+      - name: is_current
+        description: "True for the stone's current period."

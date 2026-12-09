@@ -1,0 +1,12 @@
+version: 2
+
+sources:
+  - name: rapnet
+    description: >
+      RapNet diamonds written directly into this warehouse by fn's daily crawl (manual_fn,
+      Cloudflare Worker via Hyperdrive), not by data-platform. Timestamps are UTC stored
+      as timestamp without time zone.
+    schema: rapnet
+    tables:
+      - name: diamonds_prod
+        description: "One row per RapNet stone, overwritten in place by the daily crawl. diamond_data = RapNet's full raw search-result JSON."
