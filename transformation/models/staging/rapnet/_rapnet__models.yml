@@ -1,0 +1,57 @@
+version: 2
+
+models:
+  - name: stg_rapnet__diamonds
+    description: "RapNet stones from fn's crawl, one row per diamond_id, with carat/mm/color/clarity/USD price parsed from diamond_data."
+    columns:
+      - name: diamond_id
+        description: "RapNet diamond ID (primary key)."
+        data_tests:
+          - unique
+          - not_null
+      - name: gia_report_no
+        description: "GIA report number recorded by fn."
+      - name: gia_certificate_number
+        description: "giaCertificateNumber from diamond_data."
+      - name: shape
+        description: "Shape (Round, Oval, ...)."
+      - name: color
+        description: "Color grade (D, E, F, ...)."
+      - name: clarity
+        description: "Clarity grade (IF, VVS1, ...)."
+      - name: carat
+        description: "Carat weight parsed from displaySize."
+      - name: measurements
+        description: "Raw displayMeasurments text: rounds 'min-max x depth', fancies 'L x W x D' (mm)."
+      - name: mm
+        description: "First number of measurements (minimum diameter for rounds). '4ly5' = mm between 4.50 and 4.59."
+      - name: usd_price
+        description: "RapNet total price in USD, parsed from displayPrice.displayUsedTotalPrice; null when not an integer."
+      - name: price_vnd
+        description: "fn's VND price = trunc(usd × rate × 1.16 / 0.9). Changes when fn runs with a different rate."
+      - name: vnd_per_usd_rate
+        description: "Approximate USD→VND rate fn used for price_vnd (derived, rounded)."
+      - name: depth_percent
+        description: "Depth % parsed from displayDepthPercent."
+      - name: rapnet_date_updated
+        description: "RapNet's displayDateUpdated (text); may be stale when only updated_at moved."
+      - name: location_country
+        description: "Stone location country from diamond_data (English, RapNet)."
+      - name: country
+        description: "Country stored by fn (Vietnamese names)."
+      - name: is_available
+        description: "False once the crawl no longer finds the stone (sold/removed)."
+        data_tests:
+          - not_null
+      - name: shade
+        description: "Shade recorded by fn."
+      - name: key_to_symbols
+        description: "GIA key to symbols recorded by fn."
+      - name: inclusions
+        description: "Inclusions recorded by fn."
+      - name: gia_info
+        description: "GIA report JSON looked up by fn (mostly null)."
+      - name: created_at
+        description: "When fn first saw the stone."
+      - name: updated_at
+        description: "Bumped by every crawl that sees the stone, and on sold-marking."

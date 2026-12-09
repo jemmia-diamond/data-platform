@@ -1,0 +1,24 @@
+version: 2
+
+snapshots:
+  - name: snap_rapnet__diamond_prices
+    description: "SCD2 history of RapNet stone USD price and availability (check strategy). One row per diamond_id per period."
+    columns:
+      - name: diamond_id
+        description: "RapNet diamond ID."
+        data_tests:
+          - not_null
+      - name: usd_price
+        description: "USD price during this period."
+      - name: price_vnd
+        description: "fn's VND price when the period started."
+      - name: vnd_per_usd_rate
+        description: "Approximate rate fn used for price_vnd."
+      - name: is_available
+        description: "Availability during this period."
+      - name: updated_at
+        description: "fn updated_at when the period was captured."
+      - name: dbt_valid_from
+        description: "Start of the period (snapshot run time)."
+      - name: dbt_valid_to
+        description: "End of the period; null = current."

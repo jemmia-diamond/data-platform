@@ -35,6 +35,8 @@ data-platform/
 │       ├── staging/     # stg_<source>__<entity>.sql — views, schema='staging'
 │       ├── intermediate/ # int_<domain>__<entity>.sql — views, schema='intermediate'
 │       └── marts/       # fct_*/dim_* — tables/materialized_views
+│   └── snapshots/       # dbt snapshots (schema 'snapshots'), e.g. RapNet price history
+│                        # (source `rapnet` schema is written directly by fn's crawl, not by dlt)
 ├── ingestion/           # dlt sources: haravan, frappe, nocodb
 │   └── <connector>/     # source.py + resources/
 ├── deploy/              # Docker configs, dagster.yaml, workspace.yaml, Dockerfiles

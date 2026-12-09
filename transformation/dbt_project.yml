@@ -63,4 +63,6 @@ models:
         +schema: marts_tech
       pancake:
         +schema: marts_pancake
+      rapnet:
+        +schema: marts_rapnet
 
