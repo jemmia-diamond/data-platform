@@ -76,6 +76,7 @@ SELECT
     d.created_at                                                      AS database_created_at,
     -- Images + diamonds
     COALESCE(dic.images, ARRAY[]::text[])                              AS images,
+    COALESCE(dic.videos, ARRAY[]::text[])                              AS videos,
     COALESCE(
         CASE WHEN dm.diamond_variant_id IS NOT NULL THEN jsonb_build_array(dm.diamond_json) END,
         '[]'::jsonb

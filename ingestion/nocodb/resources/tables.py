@@ -63,7 +63,7 @@ TABLE_SPECS: tuple[TableSpec, ...] = (
         table_id="mj4ak6p2fh804wj",
         primary_key="id",
         incremental_field="database_updated_at",
-        fields="id,design_id,material_color,retouch,images,videos,render_images,try_on_images,4view,tick_sync_to_haravan,note,database_created_at,database_updated_at",
+        fields="id,design_id,material_color,retouch,images,videos,video,render_images,try_on_images,4view,tick_sync_to_haravan,note,database_created_at,database_updated_at",
     ),
     TableSpec(
         resource_name="wedding_rings",

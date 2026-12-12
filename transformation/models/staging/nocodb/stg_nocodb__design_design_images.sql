@@ -10,6 +10,7 @@ SELECT
     retouch,
     images,
     videos,
+    video,
     render_images,
     try_on_images,
     _4view,
