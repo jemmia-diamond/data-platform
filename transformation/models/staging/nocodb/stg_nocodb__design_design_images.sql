@@ -10,7 +10,6 @@ SELECT
     retouch,
     images,
     videos,
-    video,
     render_images,
     try_on_images,
     _4view,
@@ -20,6 +19,9 @@ SELECT
     {{ safe_cast_timestamp('database_updated_at') }} AS updated_at,
     _db_updated_at::timestamp,
     _dlt_load_id,
-    _dlt_id
+    _dlt_id,
+    -- appended last: CREATE OR REPLACE VIEW can only add trailing columns,
+    -- not reorder existing ones (video was a new column added 2026-12).
+    video
 
 FROM {{ source('nocodb', 'design_design_images') }}
