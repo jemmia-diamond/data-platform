@@ -41,7 +41,11 @@ images_agg AS (
         array_agg(
             regexp_replace(
                 url,
-                '^https://jemmia-workplace\.[0-9a-f]+\.r2\.cloudflarestorage\.com',
+                -- NocoDB R2 urls come in two shapes: subdomain-style
+                -- (https://jemmia-workplace.<hash>.r2.cloudflarestorage.com/...) and
+                -- path-style (https://<hash>.r2.cloudflarestorage.com/jemmia-workplace/...).
+                -- Both map to the CDN host, keeping the /nc/uploads/... path.
+                '^https://(jemmia-workplace\.)?[0-9a-f]+\.r2\.cloudflarestorage\.com(/jemmia-workplace)?',
                 'https://cdn.jemmia.vn'
             )
             ORDER BY url
@@ -58,7 +62,7 @@ videos_agg AS (
         array_agg(
             regexp_replace(
                 url,
-                '^https://jemmia-workplace\.[0-9a-f]+\.r2\.cloudflarestorage\.com',
+                '^https://(jemmia-workplace\.)?[0-9a-f]+\.r2\.cloudflarestorage\.com(/jemmia-workplace)?',
                 'https://cdn.jemmia.vn'
             )
             ORDER BY url
