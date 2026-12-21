@@ -2,13 +2,22 @@ version: 2
 
 models:
   - name: fct_sales_orders
-    description: "Retail sales order fact table. Grain: 1 row = 1 valid confirmed order. Excludes draft, test, cancelled, and compensation orders."
+    description: >
+      CANONICAL source for retail sales revenue (doanh số) — use this table, not raw_haravan.orders or raw_frappe.sales_orders.
+      Grain: 1 row = 1 valid confirmed order. Excludes cancelled, unconfirmed, test, compensation (Lên bù) and
+      tiny (<= 120,000đ) orders, plus the harafunnel, sendo and bhsc (warranty) channels.
+      Re-created orders (Haravan cancel + recreate via ref_order_id, split orders) are dated by their ORIGINAL order,
+      so revenue is never double counted across months. Monthly revenue = SUM(grand_total) grouped by order_date.
     columns:
       - name: order_id
         description: "Primary key — unified sales order ID."
         tests:
           - unique
           - not_null
+      - name: order_date
+        description: "Revenue date (Asia/Ho_Chi_Minh) = date of the FIRST order in the order's ancestry/split group, not the Haravan created_at of a re-created order. Use this to bucket revenue by day/month."
+      - name: grand_total
+        description: "Order revenue in VND (after discounts). SUM(grand_total) by order_date = doanh số."
       - name: customer_id
         description: "Foreign key to dim_sales_customers. Known gap: 96 Haravan-only customers not yet in dim."
       - name: sales_channel

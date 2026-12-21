@@ -37,6 +37,12 @@ vars:
 # files using the `{{ config(...) }}` macro.
 models:
   transformation:
+    # Write schema.yml descriptions into Postgres COMMENTs so SQL clients / AI tools
+    # reading the warehouse see which tables are canonical. All custom materializations
+    # in macros/ call persist_docs(), so this takes effect on the next run.
+    +persist_docs:
+      relation: true
+      columns: true
     staging:
       +schema: staging
       +materialized: view
